@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Ingeniería Comercial UdeC</title>
+
+<style>
+body {
+  font-family: "Segoe UI", sans-serif;
+  background: #fff1f6;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 10px;
+  color: #7a3e65;
+}
+
+#progreso-container {
+  max-width: 1000px;
+  margin: 0 auto 25px auto;
+}
+
+#progreso-texto {
+  text-align: center;
+  font-size: 14px;
+  color: #7a3e65;
+  margin-bottom: 6px;
+}
+
+#barra {
+  background: #f6d3e2;
+  border-radius: 20px;
+  overflow: hidden;
+  height: 18px;
+}
+
+#barra span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f7a8c7, #cdb4db);
+  transition: width 0.4s ease;
+}
+
+.malla {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 15px;
+}
+
+.semestre {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 0 8px 18px rgba(180,120,150,0.25);
+}
+
+.semestre h2 {
+  text-align: center;
+  font-size: 15px;
+  margin-bottom: 10px;
+  color: #7a3e65;
+}
+
+.ramo {
+  background: #fde2eb;
+  border-radius: 12px;
+  padding: 9px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.25s ease;
+  position: relative;
+  border: 1px solid #f3c1d6;
+}
+
+.ramo:hover {
+  background: #f9c6da;
+  transform: translateY(-2px);
+}
+
+.ramo.aprobado {
+  background: #ccebe2;
+  color: #2f6f61;
+  text-decoration: line-through;
+  border-color: #9ad7c5;
+}
+
+.ramo.bloqueado {
+  background: #f2f2f2;
+  color: #9e9e9e;
+  cursor: not-allowed;
+  border-color: #dddddd;
+}
+
+.tooltip {
+  visibility: hidden;
+  position: absolute;
+  background: #7a3e65;
+  color: #ffffff;
+  padding: 7px;
+  border-radius: 8px;
+  font-size: 11px;
+  top: -8px;
+  left: 105%;
+  width: 160px;
+  z-index: 10;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.ramo.bloqueado:hover .tooltip {
+  visibility: visible;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Malla Ingeniería Comercial – UdeC</h1>
+
+<div id="progreso-container">
+  <div id="progreso-texto">Progreso: 0%</div>
+  <div id="barra"><span></span></div>
+</div>
+
+<div class="malla" id="malla"></div>
+
+<script>
+const ramos = {
+  "Cálculo I": { creditos: 5, requisitos: [] },
+  "Álgebra I": { creditos: 5, requisitos: [] },
+  "Economía I": { creditos: 4, requisitos: [] },
+  "Derecho Corporativo I": { creditos: 3, requisitos: [] },
+  "Gestión de Empresas": { creditos: 5, requisitos: [] },
+
+  "Cálculo II": { creditos: 5, requisitos: ["Cálculo I"] },
+  "Álgebra II": { creditos: 5, requisitos: ["Álgebra I"] },
+  "Economía II": { creditos: 4, requisitos: ["Economía I"] },
+  "Contabilidad I": { creditos: 5, requisitos: ["Derecho Corporativo I"] },
+  "Gestión de Personas I": { creditos: 3, requisitos: ["Gestión de Empresas"] },
+
+  "Cálculo III": { creditos: 4, requisitos: ["Cálculo II"] },
+  "Estadísticas I": { creditos: 4, requisitos: [] },
+  "Microeconomía I": { creditos: 4, requisitos: ["Economía II"] },
+  "Contabilidad II": { creditos: 5, requisitos: ["Contabilidad I"] },
+  "Tecnologías de la Información I": { creditos: 2, requisitos: [] },
+  "Formación General": { creditos: 2, requisitos: [] },
+
+  "Cálculo Financiero": { creditos: 3, requisitos: ["Cálculo II"] },
+  "Estadísticas II": { creditos: 4, requisitos: ["Estadísticas I"] },  
+  "Macroeconomía I": { creditos: 4, requisitos: ["Economía II"] },
+  "Contabilidad de Costos": { creditos: 4, requisitos: ["Contabilidad II"] },
+  "Inglés I": { creditos: 3, requisitos: [] },  
+  "Tecnologías de la Información II": { creditos: 3, requisitos: ["Tecnologías de la Información I"] },
+
+  "Finanzas I": { creditos: 4, requisitos: ["Cálculo Financiero"] },
+  "Métodos Cuantitativos I": { creditos: 4, requisitos: ["Estadísticas I"] },
+  "Microeconomía II": { creditos: 4, requisitos: ["Microeconomía I"] },
+  "Marketing I": { creditos: 4, requisitos: [] },
+  "Inglés II": { creditos: 3, requisitos: ["Inglés I"] },
+  "Derecho Corporativo II": { creditos: 3, requisitos: ["Derecho Corporativo I"] },
+
+  "Finanzas II": { creditos: 4, requisitos: ["Finanzas I"] },
+  "Gestión de Operaciones": { creditos: 4, requisitos: [] },
+  "Macroeconomía II": { creditos: 4, requisitos: ["Macroeconomía I"] },
+  "Administración Estratégica I": { creditos: 4, requisitos: [] },
+  "Inglés III": { creditos: 3, requisitos: ["Inglés II"] },
+  "Econometría I": { creditos: 4, requisitos: ["Estadísticas II"] },
+
+  "Evaluación de Proyectos": { creditos: 4, requisitos: ["Finanzas I"] },
+  "Marketing II": { creditos: 4, requisitos: ["Marketing I"] },
+  "Gestión de Personas II": { creditos: 4, requisitos: ["Gestión de Personas I"] },
+  "Complementario": { creditos: 2, requisitos: [] },
+  "Inglés IV": { creditos: 3, requisitos: ["Inglés III"] },
+  "Electivo Licenciatura I": { creditos: 4, requisitos: [] },
+
+  "Electivo Licenciatura II": { creditos: 4, requisitos: [] },
+  "Electivo Licenciatura III": { creditos: 4, requisitos: [] },
+  "Electivo Licenciatura IV": { creditos: 4, requisitos: [] },
+  "Administración Estratégica II": { creditos: 5, requisitos: ["Administración Estratégica I"] },
+  "Metodología de la Investigación": { creditos: 5, requisitos: [] },
+
+  "Electivo Profesional I": { creditos: 4, requisitos: [] },
+  "Electivo Profesional II": { creditos: 4, requisitos: [] },
+  "Electivo Profesional III": { creditos: 4, requisitos: [] },
+  "Electivo Profesional IV": { creditos: 4, requisitos: [] },
+  "Electivo Profesional V": { creditos: 4, requisitos: [] },
+
+  "Electivo Profesional VI": { creditos: 4, requisitos: [] },
+  "Electivo Profesional VII": { creditos: 4, requisitos: [] },
+  "Electivo Profesional VIII": { creditos: 4, requisitos: [] },
+  "Trabajo Profesional": { creditos: 10, requisitos: [] }
+};
+
+const semestres = [
+  ["Cálculo I","Álgebra I","Economía I","Derecho Corporativo I","Gestión de Empresas"],
+  ["Cálculo II","Álgebra II","Economía II","Contabilidad I","Gestión de Personas I"],
+  ["Cálculo III","Estadísticas I","Microeconomía I","Contabilidad II","Tecnologías de la Información I","Formación General"],
+  ["Cálculo Financiero","Estadísticas II","Macroeconomía I","Contabilidad de Costos","Inglés I","Tecnologías de la Información II"],
+  ["Finanzas I","Métodos Cuantitativos I","Microeconomía II","Marketing I","Inglés II","Derecho Corporativo II"],
+  ["Finanzas II","Gestión de Operaciones","Macroeconomía II","Administración Estratégica I","Inglés III","Econometría I",],
+  ["Evaluación de Proyectos","Marketing II","Gestión de Personas II","Complementario","Inglés IV","Electivo Licenciatura I"],
+  ["Electivo Licenciatura II","Electivo Licenciatura III","Electivo Licenciatura IV","Administración Estratégica II","Metodología de la Investigación"],
+  ["Electivo Profesional I","Electivo Profesional II","Electivo Profesional III","Electivo Profesional IV","Electivo Profesional V"],
+  ["Electivo Profesional VI","Electivo Profesional VII","Electivo Profesional VIII","Trabajo Profesional"]
+];
+
+let aprobados = JSON.parse(localStorage.getItem("aprobados")) || [];
+
+function crearMalla() {
+  const contenedor = document.getElementById("malla");
+  contenedor.innerHTML = "";
+
+  semestres.forEach((lista, i) => {
+    const col = document.createElement("div");
+    col.className = "semestre";
+    col.innerHTML = `<h2>Semestre ${i+1}</h2>`;
+
+    lista.forEach(nombre => {
+      const div = document.createElement("div");
+      div.className = "ramo";
+      div.innerHTML = `<strong>${nombre}</strong><br>
+        <span style="font-size:11px;color:#555">${ramos[nombre].creditos} créditos</span>`;
+
+      const faltantes = ramos[nombre].requisitos.filter(r => !aprobados.includes(r));
+
+      if (faltantes.length > 0) {
+        div.classList.add("bloqueado");
+        const tip = document.createElement("div");
+        tip.className = "tooltip";
+        tip.textContent = "Falta: " + faltantes.join(", ");
+        div.appendChild(tip);
+      } else {
+        div.onclick = () => toggle(nombre);
+      }
+
+      if (aprobados.includes(nombre)) {
+        div.classList.add("aprobado");
+      }
+
+      col.appendChild(div);
+    });
+
+    contenedor.appendChild(col);
+  });
+
+  actualizarProgreso();
+}
+
+function toggle(ramo) {
+  if (aprobados.includes(ramo)) {
+    aprobados = aprobados.filter(r => r !== ramo);
+  } else {
+    aprobados.push(ramo);
+  }
+  localStorage.setItem("aprobados", JSON.stringify(aprobados));
+  crearMalla();
+}
+
+function actualizarProgreso() {
+  let creditosAprobados = 0;
+  let creditosTotales = 0;
+
+  for (const r in ramos) {
+    creditosTotales += ramos[r].creditos;
+    if (aprobados.includes(r)) creditosAprobados += ramos[r].creditos;
+  }
+
+  const porcentaje = Math.round((creditosAprobados / creditosTotales) * 100);
+
+  document.getElementById("progreso-texto").textContent =
+    `Progreso: ${porcentaje}% — ${creditosAprobados} / ${creditosTotales} créditos`;
+
+  document.querySelector("#barra span").style.width = porcentaje + "%";
+}
+
+crearMalla();
+</script>
+
+</body>
+</html>
